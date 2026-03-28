@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>টাস্ক সম্পন্ন করুন - L1 Earning System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .header h1 {
+      font-size: 1.4rem;
+      color: #00d4aa;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .timer-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .timer-circle svg {
+      transform: rotate(-90deg);
+      width: 160px;
+      height: 160px;
+    }
+
+    .timer-circle .bg-circle {
+      fill: none;
+      stroke: rgba(255,255,255,0.1);
+      stroke-width: 8;
+    }
+
+    .timer-circle .progress-circle {
+      fill: none;
+      stroke: #00d4aa;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.3s;
+    }
+
+    .timer-number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #00d4aa;
+    }
+
+    .timer-label {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+    }
+
+    .status-box {
+      width: 100%;
+      padding: 15px 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+
+    .status-box.active {
+      border-color: #00d4aa;
+      background: rgba(0, 212, 170, 0.1);
+    }
+
+    .status-box.paused {
+      border-color: #ffa500;
+      background: rgba(255, 165, 0, 0.1);
+    }
+
+    .status-text {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .task-link-box {
+      width: 100%;
+      padding: 20px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .task-link-box h3 {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .task-link {
+      color: #00d4aa;
+      word-break: break-all;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+
+    .task-link:hover {
+      text-decoration: underline;
+    }
+
+    .open-link-btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #00d4aa, #00a07c);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .open-link-btn:hover {
+      opacity: 0.9;
+    }
+
+    .scroll-instruction {
+      width: 100%;
+      padding: 15px;
+      background: rgba(255,165,0,0.1);
+      border: 1px solid rgba(255,165,0,0.3);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #ffd080;
+    }
+
+    .scroll-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .scroll-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffa500;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .success-box {
+      display: none;
+      width: 100%;
+      padding: 25px;
+      background: rgba(0, 212, 170, 0.15);
+      border: 2px solid #00d4aa;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .success-box.show {
+      display: block;
+    }
+
+    .success-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .success-box h2 {
+      font-size: 1.4rem;
+      color: #00d4aa;
+      margin-bottom: 8px;
+    }
+
+    .coin-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      background: linear-gradient(135deg, #ffd700, #ffa500);
+      color: #000;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+
+    .error-box {
+      display: none;
+      width: 100%;
+      padding: 20px;
+      background: rgba(255, 80, 80, 0.1);
+      border: 1px solid rgba(255, 80, 80, 0.4);
+      border-radius: 12px;
+      text-align: center;
+      color: #ff8080;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    .scroll-area {
+      width: 100%;
+      height: 300px;
+      overflow-y: scroll;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 15px;
+    }
+
+    .scroll-content p {
+      margin-bottom: 15px;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.9rem;
+    }
+
+    .scroll-content h4 {
+      color: #00d4aa;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🎯 L1 Earning System</h1>
+  </div>
+
+  <div class="container">
+
+    <div class="timer-wrapper">
+      <div class="timer-circle">
+        <svg viewBox="0 0 160 160">
+          <circle class="bg-circle" cx="80" cy="80" r="70" />
+          <circle class="progress-circle" id="progressCircle" cx="80" cy="80" r="70" />
+        </svg>
+        <div class="timer-number" id="timerNumber">20</div>
+      </div>
+      <div class="timer-label">সেকেন্ড বাকি</div>
+    </div>
+
+    <div class="status-box active" id="statusBox">
+      <div class="status-text" id="statusText">⏳ টাইমার চলছে... নিচে স্ক্রোল করুন</div>
+    </div>
+
+    <div class="scroll-instruction">
+      <div>📜 প্রতি 2 সেকেন্ডে একবার স্ক্রোল করতে হবে</div>
+      <div>না করলে টাইমার থামবে!</div>
+      <div class="scroll-indicator">
+        <div class="scroll-dot"></div>
+        <span id="scrollStatus">স্ক্রোল করুন</span>
+      </div>
+    </div>
+
+    <div class="task-link-box" id="taskLinkBox">
+      <h3>টাস্ক লিংক</h3>
+      <div id="taskLinkText">লোড হচ্ছে...</div>
+      <a id="openLinkBtn" href="#" target="_blank" class="open-link-btn">🔗 লিংক খুলুন</a>
+    </div>
+
+    <div class="scroll-area" id="scrollArea">
+      <div class="scroll-content">
+        <h4>📋 টাস্কের নির্দেশনা</h4>
+        <p>এই টাস্কটি সম্পন্ন করতে উপরের লিংক খুলুন এবং পেজে থাকুন।</p>
+        <p>টাইমার 20 সেকেন্ড চলবে। এই সময়ে আপনাকে সক্রিয় থাকতে হবে।</p>
+        <p>প্রতি 2 সেকেন্ডে একবার এই পেজে স্ক্রোল করুন, নইলে টাইমার থেমে যাবে।</p>
+        <p>টাইমার শেষ হলে আপনি 1 কয়েন পাবেন।</p>
+        <p>কয়েন দিয়ে পরবর্তীতে পুরস্কার পাওয়া যাবে।</p>
+        <p>প্রতিটি টাস্ক 12 ঘন্টার জন্য সক্রিয় থাকে।</p>
+        <p>একটি টাস্ক একবারই সম্পন্ন করা যাবে।</p>
+        <p>ধন্যবাদ আপনার অংশগ্রহণের জন্য! 🙏</p>
+        <p>আরো টাস্ক করুন এবং বেশি কয়েন আয় করুন।</p>
+        <p>এই পেজে থাকুন এবং টাইমার শেষ হতে দিন।</p>
+        <p>সফলভাবে সম্পন্ন হলে Telegram-এ নোটিফিকেশন পাবেন।</p>
+      </div>
+    </div>
+
+    <div class="success-box" id="successBox">
+      <div class="success-icon">🎉</div>
+      <h2>টাস্ক সম্পন্ন!</h2>
+      <p>অভিনন্দন! আপনি সফলভাবে টাস্কটি সম্পন্ন করেছেন।</p>
+      <div class="coin-badge" id="coinBadge">+1 কয়েন পেয়েছেন! 💰</div>
+    </div>
+
+    <div class="error-box" id="errorBox">
+      <p id="errorText">⚠️ কিছু একটা সমস্যা হয়েছে।</p>
+    </div>
+
+  </div>
+
+  <script>
+    const TOTAL_TIME = 20;
+    const SCROLL_INTERVAL = 2000;
+    const CIRCUMFERENCE = 2 * Math.PI * 70;
+
+    const params = new URLSearchParams(window.location.search);
+    const taskId = params.get('taskId');
+    const userId = params.get('userId');
+
+    const timerNumber = document.getElementById('timerNumber');
+    const progressCircle = document.getElementById('progressCircle');
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const successBox = document.getElementById('successBox');
+    const errorBox = document.getElementById('errorBox');
+    const errorText = document.getElementById('errorText');
+    const scrollStatus = document.getElementById('scrollStatus');
+    const taskLinkText = document.getElementById('taskLinkText');
+    const openLinkBtn = document.getElementById('openLinkBtn');
+    const scrollArea = document.getElementById('scrollArea');
+    const coinBadge = document.getElementById('coinBadge');
+
+    progressCircle.style.strokeDasharray = CIRCUMFERENCE;
+    progressCircle.style.strokeDashoffset = '0';
+
+    let timeLeft = TOTAL_TIME;
+    let timerRunning = true;
+    let lastScrollTime = Date.now();
+    let completed = false;
+    let timerInterval = null;
+
+    async function loadTask() {
+      if (!taskId) {
+        showError('টাস্ক ID পাওয়া যায়নি।');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/task/${taskId}`);
+        const data = await res.json();
+        if (data.success && data.task) {
+          taskLinkText.innerHTML = `<a class="task-link" href="${data.task.link}" target="_blank">${data.task.link}</a>`;
+          openLinkBtn.href = data.task.link;
+        } else {
+          taskLinkText.textContent = 'টাস্ক পাওয়া যায়নি';
+        }
+      } catch (e) {
+        taskLinkText.textContent = 'লোড করতে ব্যর্থ হয়েছে';
+      }
+    }
+
+    function updateProgress() {
+      const fraction = timeLeft / TOTAL_TIME;
+      const offset = CIRCUMFERENCE * (1 - fraction);
+      progressCircle.style.strokeDashoffset = offset;
+
+      if (fraction > 0.5) {
+        progressCircle.style.stroke = '#00d4aa';
+      } else if (fraction > 0.25) {
+        progressCircle.style.stroke = '#ffa500';
+      } else {
+        progressCircle.style.stroke = '#ff5050';
+      }
+    }
+
+    function checkScroll() {
+      const now = Date.now();
+      const timeSinceScroll = now - lastScrollTime;
+
+      if (timeSinceScroll > SCROLL_INTERVAL + 500) {
+        if (timerRunning) {
+          timerRunning = false;
+          statusBox.className = 'status-box paused';
+          statusText.textContent = '⏸️ স্ক্রোল না করায় টাইমার থামানো হয়েছে!';
+          scrollStatus.textContent = 'স্ক্রোল করুন (থামানো)';
+        }
+      } else {
+        if (!timerRunning && !completed) {
+          timerRunning = true;
+          statusBox.className = 'status-box active';
+          statusText.textContent = '⏳ টাইমার চলছে... নিচে স্ক্রোল করুন';
+          scrollStatus.textContent = '✅ সক্রিয়';
+        }
+      }
+    }
+
+    scrollArea.addEventListener('scroll', () => {
+      lastScrollTime = Date.now();
+      scrollStatus.textContent = '✅ স্ক্রোল হয়েছে!';
+      setTimeout(() => {
+        if (!completed) scrollStatus.textContent = 'স্ক্রোল করুন';
+      }, 1000);
+    });
+
+    window.addEventListener('scroll', () => {
+      lastScrollTime = Date.now();
+    });
+
+    async function completeTask() {
+      if (completed) return;
+      completed = true;
+      clearInterval(timerInterval);
+
+      try {
+        const res = await fetch('/api/complete-task', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskId, userId }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          statusBox.style.display = 'none';
+          document.querySelector('.scroll-instruction').style.display = 'none';
+          successBox.classList.add('show');
+          coinBadge.textContent = `মোট কয়েন: ${data.coins} 💰`;
+        } else {
+          showError(data.message || 'টাস্ক সম্পন্ন করতে ব্যর্থ হয়েছে।');
+        }
+      } catch (e) {
+        showError('সার্ভারের সাথে যোগাযোগ করতে ব্যর্থ হয়েছে।');
+      }
+    }
+
+    function showError(msg) {
+      errorText.textContent = '⚠️ ' + msg;
+      errorBox.classList.add('show');
+    }
+
+    timerInterval = setInterval(() => {
+      checkScroll();
+
+      if (timerRunning && !completed) {
+        timeLeft--;
+        timerNumber.textContent = timeLeft;
+        updateProgress();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          completeTask();
+        }
+      }
+    }, 1000);
+
+    loadTask();
+  </script>
+
+</body>
+</html>
